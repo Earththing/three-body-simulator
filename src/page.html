@@ -187,13 +187,14 @@ footer a { color: inherit; }
       </div>
       <div class="planetbox" id="planetBox" hidden>
         <div class="head">
-          <span class="eyebrow">Planet</span>
+          <span class="eyebrow" id="planetLabel">Planet</span>
           <span class="chip" id="eraChip">Stable era</span>
         </div>
         <div class="pstats">
           <span>Sunlight <b id="pSun">1.00</b> × Earth's</span>
           <span>Stable eras <b id="pStable">0</b></span>
           <span>Chaotic eras <b id="pChaotic">0</b></span>
+          <span id="pCollide" hidden></span>
         </div>
         <canvas id="eraCanvas" aria-label="Era timeline and sunlight on the planet"></canvas>
         <span class="hint">Top band: the planet's era, coloured by the sun it orbits (two colours: orbiting a pair); hatched means chaotic. Line: sunlight on the planet, log scale. The shaded band is 0.5–1.5 times Earth's.</span>
@@ -217,6 +218,7 @@ footer a { color: inherit; }
           <button class="btn primary" id="play">Pause</button>
           <button class="btn" id="restart">Restart</button>
           <button class="btn" id="fit">Fit view</button>
+          <button class="btn" id="swap" title="Swap which copy is solid and tracked (S)">Track shadow</button>
         </div>
         <div class="slider">
           <label for="speed">Speed</label><output id="speedOut"></output>
@@ -226,9 +228,9 @@ footer a { color: inherit; }
           <label for="eps">Shadow offset</label><output id="epsOut"></output>
           <input type="range" id="eps" min="-12" max="-1" step="1" value="-6">
         </div>
-        <label class="check"><input type="checkbox" id="ghostOn" checked> Show shadow copy</label>
+        <label class="check"><input type="checkbox" id="ghostOn" checked> <span id="ghostLabel">Show shadow copy</span></label>
         <label class="check"><input type="checkbox" id="trailsOn" checked> Trails</label>
-        <span class="hint">Space pauses. Drag to pan, scroll or pinch to zoom. Changing the offset restarts the run.</span>
+        <span class="hint">Space pauses; S swaps which copy you track. Drag to pan, scroll or pinch to zoom. Changing the offset restarts the run.</span>
       </div>
       <div class="about" id="about"></div>
     </aside>
@@ -288,7 +290,7 @@ footer a { color: inherit; }
     <h2>The novel's three suns</h2>
     <p>Liu Cixin's <i>The Three-Body Problem</i> puts its aliens on a planet with three suns. The book describes them only as the inhabitants experience them: stable eras when the planet circles one sun, chaotic eras of scorching heat or deep cold, and "flying stars", suns so distant they look like stars. Two flying stars mean a stable era is coming; three mean bitter cold. There are no masses, distances or periods, so the orbits can't be reconstructed. They can be tested for consistency, though.</p>
     <p><strong>The eras are good physics.</strong> A planet orbiting one sun while the other two are far away is exactly the condition this simulator uses to call an era stable. Load <em>Three suns, one planet</em> to watch eras come and go.</p>
-    <p><strong>How long it lasts is not.</strong> In 400 random systems like that one, the planet was thrown out or fell into a sun after a median of 13 years. Most lost planets had one stable era or none; only 13 of 313 had three or more. The novel has civilization after civilization. Planets that did last mostly did so because the suns stopped being chaotic. And the real α Centauri the book names is the opposite case: a tight pair with a distant third star. A planet there would have one stable era that never ends. Load <em>Real α Centauri</em> to compare. The full analysis is in the <a href="https://github.com/Earththing/three-body-simulator/blob/main/docs/three-body-novel.md">project documentation</a>.</p>
+    <p><strong>How long it lasts is not.</strong> In 400 random systems like that one, the planet was thrown out or fell into a sun after a median of 13 to 20 years, depending on whether close passes are allowed to be collisions. Most lost planets had one stable era or none; only about 1 in 20 had three or more. The novel has civilization after civilization. Planets that did last mostly did so because the suns stopped being chaotic. And the real α Centauri the book names is the opposite case: a tight pair with a distant third star. A planet there would have one stable era that never ends. Load <em>Real α Centauri</em> to compare. The full analysis is in the <a href="https://github.com/Earththing/three-body-simulator/blob/main/docs/three-body-novel.md">project documentation</a>.</p>
   </section>
 
   <footer>
@@ -335,9 +337,9 @@ footer a { color: inherit; }
       title: "Random bound start",
       text: "Three equal masses at random positions with total energy below zero. Almost every such start is chaotic and ends with one body ejected. Click again for a new start." },
     { key: "threeSuns", name: "Three suns, one planet", tag: ["chaos", "Chaotic"], R: 13, speed: 5, years: true,
-      planet: 3, stars: [0, 1, 2], lum: [1, 0.656, 0.41], names: ["Sun 1", "Sun 2", "Sun 3", "Planet"],
+      planet: 3, stars: [0, 1, 2], lumFromMass: true, names: ["Sun 1", "Sun 2", "Sun 3", "Planet"],
       title: "Three comparable suns and a planet",
-      text: "The setup of Liu Cixin's novel <i>The Three-Body Problem</i>: suns of 1.0, 0.9 and 0.8 solar masses a few AU apart, and an Earth-mass planet starting 1 AU from Sun 1. It alternates between stable eras, orbiting one sun while the other two are far off, and chaotic eras, when another sun comes close. Sunlight swings from 0.002 to 77 times Earth's. In this run it gets 5 stable eras, moving from Sun 1 to Sun 2, before it is thrown out at about 67 years. That is the best of 400 random starts: the median planet lasted 13 years, and most had one stable era or none. Lengths in AU, time in years." },
+      text: "The setup of Liu Cixin's novel <i>The Three-Body Problem</i>: suns of 1.0, 0.9 and 0.8 solar masses a few AU apart, and an Earth-mass planet starting 1 AU from Sun 1. It alternates between stable eras, orbiting one sun while the other two are far off, and chaotic eras, when another sun comes close. In this run it gets 4 stable eras before it is thrown out at about 94 years. The first two have Earth-like sunlight. After a 20-year chaotic era the orbit is stretched, and the later stable eras swing between 0.3 and 20 times Earth's sunlight every year. Among 400 random starts the median planet lasted 13 to 20 years, and most had one stable era or none. Lengths in AU, time in years." },
     { key: "alphaCentauri", name: "Real α Centauri", tag: ["approx", "Hierarchical"], R: 22, speed: 6, years: true, follow: [0, 1],
       planet: 3, stars: [0, 1, 2], lum: [1.52, 0.50, 0.0016], names: ["α Cen A", "α Cen B", "Proxima", "Planet"],
       title: "The real α Centauri, with an Earth-like planet",
@@ -358,8 +360,11 @@ footer a { color: inherit; }
   new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   // ---------- state ----------
-  let preset = PRESETS[0], sys, ghost, trails, gtrails, sepHist, horizon, E0, eras, sunHist;
-  let simT = 0, vs, vg, gridBuf, nextGrid = 0, seenEvents = 0;   // display time, interpolated states of original and shadow
+  // Two independent copies of the system. `sys` is the one drawn solid and tracked in the readouts, `ghost` the dim
+  // one; every per-copy variable has a twin (E0/gE0, eras/gEras, ...) so "Track shadow" can swap them mid-run.
+  let preset = PRESETS[0], sys, ghost, trails, gtrails, sepHist, horizon, E0, gE0, eras, gEras, sunHist, gSunHist;
+  let simT = 0, vs, vg, gridBuf, nextGrid = 0, seenEvents = 0, gSeen = 0;   // display time, interpolated states
+  let swapped = false;                       // true while the shadow is the tracked copy
   const GRID = 0.25;
   let running = true, epsExp = -6, speedExp = 0;
   const view = { R: 4, cx: 0, cy: 0, ox: 0, oy: 0 };   // ox, oy: the viewer's pan away from the followed point
@@ -392,8 +397,9 @@ footer a { color: inherit; }
     $("about").innerHTML = `<h3>${p.title}</h3><p>${p.text}</p><p class="mono" style="font-size:0.78rem">masses${p.years ? " (M☉)" : ""} ${init.masses.map(fmtM).join(" · ")}</p>`;
     $("ovName").textContent = p.name;
     $("legend").innerHTML = init.masses.map((m, i) => `<span><i style="background:var(--b${i + 1})"></i>${p.names ? p.names[i] : "m = " + fmtM(m)}</span>`).join("") +
-      `<span><i class="ghost"></i>shadow</span>`;
+      `<span><i class="ghost"></i><span id="lgOther">shadow</span></span>`;
     $("planetBox").hidden = p.planet === undefined;
+    updateSwapUI();
     speedExp = p.speed; $("speed").value = speedExp; showSpeed();
   }
   function fmtM(m) { return m >= 0.01 ? String(+m.toFixed(3)) : m.toExponential(0); }
@@ -403,16 +409,37 @@ footer a { color: inherit; }
     sys = new T.System(init.state, init.masses, opts);
     const g0 = Float64Array.from(init.state); g0[0] += Math.pow(10, epsExp);
     ghost = new T.System(g0, init.masses, opts);
-    E0 = sys.energy(); seenEvents = 0;
+    E0 = sys.energy(); gE0 = ghost.energy(); seenEvents = 0; gSeen = 0; swapped = false;
     simT = 0; vs = Float64Array.from(sys.s); vg = Float64Array.from(ghost.s); gridBuf = new Float64Array(sys.s.length);
     const n = init.masses.length;
     trails = Array.from({ length: n }, () => []); gtrails = Array.from({ length: n }, () => []);
     sepHist = [[0, epsExp]]; horizon = null;
-    eras = preset.planet !== undefined ? new T.EraTracker(ERA_HOLD) : null;
-    sunHist = []; nextGrid = GRID;
-    if (eras) trackPlanetAt(0);
+    const hasPlanet = preset.planet !== undefined;
+    eras = hasPlanet ? new T.EraTracker(ERA_HOLD) : null; gEras = hasPlanet ? new T.EraTracker(ERA_HOLD) : null;
+    sunHist = []; gSunHist = []; nextGrid = GRID;
+    if (eras) { trackPlanetAt(0, sys, eras, sunHist); trackPlanetAt(0, ghost, gEras, gSunHist); }
     if (!keepView) { view.R = preset.R; view.ox = 0; view.oy = 0; }
     pushTrail();
+    updateSwapUI();
+  }
+
+  // Make the shadow the tracked copy (or back). Nothing about either simulation changes; only which one is solid,
+  // followed by the camera, and reported in the readouts and planet panel.
+  function swapCopies() {
+    [sys, ghost] = [ghost, sys]; [vs, vg] = [vg, vs]; [trails, gtrails] = [gtrails, trails];
+    [E0, gE0] = [gE0, E0]; [seenEvents, gSeen] = [gSeen, seenEvents];
+    [eras, gEras] = [gEras, eras]; [sunHist, gSunHist] = [gSunHist, sunHist];
+    swapped = !swapped;
+    updateSwapUI();
+  }
+  function updateSwapUI() {
+    const lg = $("lgOther");
+    $("swap").textContent = swapped ? "Track original" : "Track shadow";
+    $("swap").setAttribute("aria-pressed", swapped);
+    $("ghostLabel").textContent = swapped ? "Show original copy" : "Show shadow copy";
+    $("ovName").textContent = preset.name + (swapped ? " · tracking the shadow" : "");
+    $("planetLabel").textContent = swapped ? "Planet · shadow copy" : "Planet";
+    if (lg) lg.textContent = swapped ? "original" : "shadow";
   }
 
   function pushTrail() {
@@ -430,13 +457,18 @@ footer a { color: inherit; }
   // ---------- planet among several suns ----------
   // Status is sampled on a fixed grid of times (the same grid the statistics in the docs used), from the
   // interpolated state, so the eras you see don't depend on frame rate.
-  function trackPlanetAt(t) {
-    const p = preset.planet, cur = eras.current();
-    if (cur && (cur.state === "ejected" || cur.state === "collided")) { eras.update(t, cur); return; }
-    sys.stateAt(t, gridBuf);
-    const pv = { s: gridBuf, m: sys.m, alive: sys.alive, mergedInto: sys.mergedInto };
-    eras.update(t, T.planetStatus(pv, p, preset.stars));
-    if (sys.alive[p]) sunHist.push([t, T.sunlight(pv, p, preset.stars, preset.lum)]);
+  // Luminosity of each sun in L☉: measured values for real stars; for invented suns ∝ M⁴ of the current mass,
+  // so a sun that has absorbed another gets brighter.
+  function lumOf(S) { return preset.lumFromMass ? preset.stars.map(i => S.m[i] ** 4) : preset.lum; }
+
+  // Both copies are tracked all the time, so swapping shows the shadow's full history.
+  function trackPlanetAt(t, S, E, SH) {
+    const p = preset.planet, cur = E.current();
+    if (cur && (cur.state === "ejected" || cur.state === "collided")) { E.update(t, cur); return; }
+    S.stateAt(t, gridBuf);
+    const pv = { s: gridBuf, m: S.m, alive: S.alive, mergedInto: S.mergedInto };
+    E.update(t, T.planetStatus(pv, p, preset.stars));
+    if (S.alive[p]) SH.push([t, T.sunlight(pv, p, preset.stars, lumOf(S))]);
   }
 
   // ---------- stepping ----------
@@ -451,12 +483,15 @@ footer a { color: inherit; }
       const t0 = performance.now();
       for (let k = 0; k < n; k++) {
         const target = simT + dt / n;
-        if (eras) while (nextGrid <= target && sys.advancePast(nextGrid, 20000)) { trackPlanetAt(nextGrid); nextGrid += GRID; }
+        if (eras) while (nextGrid <= target && sys.advancePast(nextGrid, 20000) && ghost.advancePast(nextGrid, 20000)) {
+          trackPlanetAt(nextGrid, sys, eras, sunHist); trackPlanetAt(nextGrid, ghost, gEras, gSunHist); nextGrid += GRID;
+        }
         const ok = sys.advancePast(target, 20000) && ghost.advancePast(target, 20000);
         simT = ok ? target : Math.max(simT, Math.min(sys.t, ghost.t));
         sys.stateAt(simT, vs); ghost.stateAt(simT, vg);
         // A merger (planet into a sun) changes the energy on purpose; re-base the drift check.
         if (sys.events.length !== seenEvents) { seenEvents = sys.events.length; E0 = sys.energy(); }
+        if (ghost.events.length !== gSeen) { gSeen = ghost.events.length; gE0 = ghost.energy(); }
         pushTrail();
         const d = gap();
         const lg = Math.log10(Math.max(d, 1e-16));
@@ -643,7 +678,10 @@ footer a { color: inherit; }
     else if (cur.state === "ejected") { text = `Ejected at t ≈ ${(cur.t0 * tScale()).toFixed(1)}${tUnit()}`; col = colors.muted; }
     else { text = `Fell into ${names[cur.host]} at t ≈ ${(cur.t0 * tScale()).toFixed(1)}${tUnit()}`; col = colors.muted; }
     chip.textContent = text; chip.style.color = col;
-    const S = sys.alive[p] ? T.sunlight({ s: vs, alive: sys.alive }, p, preset.stars, preset.lum) : 0;
+    const S = sys.alive[p] ? T.sunlight({ s: vs, alive: sys.alive }, p, preset.stars, lumOf(sys)) : 0;
+    const sunHits = sys.events.filter(e => e.body !== p);
+    $("pCollide").hidden = !sunHits.length;
+    $("pCollide").textContent = sunHits.map(e => `${names[e.body]} merged into ${names[e.into]} at ${(e.t * tScale()).toFixed(1)}${tUnit()}`).join("; ");
     $("pSun").textContent = S >= 100 ? S.toFixed(0) : S >= 0.01 ? S.toFixed(2) : S.toExponential(0);
     $("pStable").textContent = eras.eras.filter(e => e.state === "stable" || e.state === "circumbinary").length;
     $("pChaotic").textContent = eras.eras.filter(e => e.state === "chaotic").length;
@@ -673,6 +711,7 @@ footer a { color: inherit; }
   function setRunning(r) { running = r; $("play").textContent = r ? "Pause" : "Play"; }
   $("play").addEventListener("click", () => setRunning(!running));
   $("restart").addEventListener("click", () => { restart(true); setRunning(true); });
+  $("swap").addEventListener("click", swapCopies);
   $("fit").addEventListener("click", () => {
     const mn = Math.min(W, H); let R = 0.5;
     const fp = followPoint();
@@ -688,7 +727,9 @@ footer a { color: inherit; }
   $("eps").addEventListener("input", e => { epsExp = +e.target.value; showEps(); restart(true); });
   showEps();
   document.addEventListener("keydown", e => {
-    if (e.code === "Space" && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); setRunning(!running); }
+    const tag = document.activeElement.tagName;
+    if (e.code === "Space" && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(tag)) { e.preventDefault(); setRunning(!running); }
+    else if (e.code === "KeyS" && !/INPUT|SELECT|TEXTAREA/.test(tag) && !e.ctrlKey && !e.metaKey && !e.altKey) swapCopies();
   });
 
   // pan / zoom

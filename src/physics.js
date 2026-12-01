@@ -306,10 +306,11 @@ function ThreeBodyPhysics(root) {
   }
 
   // Three comparable suns (1.0, 0.9, 0.8 M☉) and an Earth-mass planet starting 1 AU from the 1.0 M☉ sun.
-  // Run 1003911449 of tools/novel-survey.js: the clearest of 400 random starts at showing the novel's alternating
-  // stable and chaotic eras. Full precision matters: the system is chaotic. Bodies: sun 1, sun 2, sun 3, planet.
+  // Run 58165338 of tools/novel-survey.js: among the 400 default runs, one of the few with four stable eras, and
+  // nothing collides, so it plays out the same with or without collisions. Full precision matters: the system is
+  // chaotic. Bodies: sun 1, sun 2, sun 3, planet.
   function threeSuns() {
-    const s = [3.768099938331081, 8.571330459105033, -0.17001610717458965, -0.017502257796965126, -7.111120057820148, -9.848057673703977, -0.04009459058191543, -0.11355295554397023, 3.289867268256239, 0.36486944589578113, 0.25762740658397554, 0.14962121936383121, 4.766367353909452, 8.630170640906941, -0.22885628897649743, 0.980765157781405];
+    const s = [2.9054984099981875, 4.075862085612718, -0.16810867497478338, 0.2823235975093364, -3.584499576734626, 1.0947241908374425, 0.10576378962778958, -0.1561607233728965, 0.4006780795112536, -6.326411356016126, 0.09115596062003287, -0.1772247780040812, 2.9151513243032263, 5.075815495150092, -1.1680620845121577, 0.2919765118143753];
     return { state: s, masses: [1.0, 0.9, 0.8, 3e-6], radii: [1.0, 0.9, 0.8].map(starRadius).concat(4.26e-5) };
   }
 
